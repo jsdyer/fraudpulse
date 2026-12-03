@@ -15,6 +15,16 @@ spec=importlib.util.spec_from_file_location('refresh_data',ROOT/'scripts'/'refre
 pipeline=importlib.util.module_from_spec(spec);spec.loader.exec_module(pipeline)
 
 class DataSemantics(unittest.TestCase):
+ def test_cube_release_dates_require_all_requested_tables(self):
+  from unittest.mock import patch
+  tables=[t for t,_,_ in pipeline.TABLES]
+  response=[{'status':'SUCCESS','object':{'productId':t,'responseStatusCode':0,'releaseTime':'2026-07-22T08:30'}} for t in tables]
+  with patch.object(pipeline,'fetch',return_value=json.dumps(response).encode()):
+   self.assertEqual(pipeline.table_dates(Path('unused'),False),dict.fromkeys(tables,'2026-07-22'))
+  for invalid in (response[:-1],response+[response[0]]):
+   with patch.object(pipeline,'fetch',return_value=json.dumps(invalid).encode()),self.assertRaises(ValueError):
+    pipeline.table_dates(Path('unused'),False)
+
  def sample(self, entries):
   fields=["Numéro d'identification / Number ID",*pipeline.CAFC_FIELDS.values()]
   f=io.StringIO();writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader()

@@ -34,14 +34,17 @@ CAFC_FIELDS = {
 def now():
  return dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
 
-def fetch(url, path, offline=False):
+def fetch(url, path, offline=False, payload=None):
  if offline:
   if not path.exists(): raise ValueError(f'Missing offline source: {path.name}')
   return path.read_bytes()
  last = None
  for attempt in range(3):
   try:
-   with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent':USER_AGENT,'Accept':'*/*'}), timeout=120) as response:
+   headers={'User-Agent':USER_AGENT,'Accept':'*/*'}
+   if payload is not None: headers['Content-Type']='application/json'
+   request=urllib.request.Request(url, data=json.dumps(payload).encode() if payload is not None else None, headers=headers)
+   with urllib.request.urlopen(request, timeout=120) as response:
     value=response.read()
    if not value: raise ValueError('Empty response')
    path.parent.mkdir(parents=True,exist_ok=True)
@@ -194,17 +197,36 @@ def metadata_notes(meta):
   notes.append({'id':r[0],'text':r[1]})
  return notes
 
-def table_load(entry, cache, offline, checked):
+def table_dates(cache, offline):
+ expected={table for table,_,_ in TABLES}
+ path=cache/'statcan-cube-metadata.json'
+ if offline and not path.exists():
+  # Old raw caches contain the exact source HTML used by earlier editions.
+  dates={}
+  for table in expected:
+   html=(cache/(table+'.html')).read_text(encoding='utf-8')
+   match=re.search(r'Release date:.*?(\d{4}-\d{2}-\d{2})',html,re.S)
+   if not match:raise ValueError(f'Publication date missing from StatCan table {table}')
+   dates[table]=dt.date.fromisoformat(match[1]).isoformat()
+  return dates
+ response=json.loads(fetch('https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata',path,offline,
+                           payload=[{'productId':int(table)} for table in sorted(expected)]))
+ dates={}
+ for item in response:
+  cube=item.get('object') or {};table=str(cube.get('productId'))
+  if item.get('status')!='SUCCESS' or cube.get('responseStatusCode')!=0 or table not in expected or table in dates:
+   raise ValueError('Unexpected Statistics Canada cube metadata')
+  dates[table]=dt.datetime.fromisoformat(cube['releaseTime']).date().isoformat()
+ if set(dates)!=expected:raise ValueError('Missing Statistics Canada cube metadata')
+ return dates
+
+def table_load(entry, cache, offline, checked, dates):
  table,source,title=entry;url=f'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid={table}01';download=f'https://www150.statcan.gc.ca/n1/tbl/csv/{table}-eng.zip'
  raw=fetch(download,cache/(table+'-eng.zip'),offline);rows,meta=parse_zip(raw,table)
  converted=police_rows(rows,source) if source.startswith('police-') else business_rows(rows,source)
  unique_coordinates(converted,['period','geo','offence','measure'] if source.startswith('police-') else ['period','industry','size','metric','unit'])
  periods=sorted({r['period'] for r in converted})
- # The publication date comes from the source page, not the downloader's clock.
- html=fetch(url,cache/(table+'.html'),offline).decode('utf-8',errors='replace')
- match=re.search(r'Release date:.*?(\d{4}-\d{2}-\d{2})',html,re.S)
- if not match: raise ValueError(f'Publication date missing from StatCan table {table}')
- info={'id':source,'title':title,'publisher':'Statistics Canada','url':url,'downloadUrl':download,'license':'Statistics Canada Open Licence','checkedAt':checked,'publishedAt':match.group(1),'coverageStart':periods[0][:4]+'-01-01','coverageEnd':period_end(periods[-1]),'status':'ok','recordCount':len(rows),'sha256':hashlib.sha256(raw).hexdigest(),'table':table,'note':'Preliminary quarterly observations; quarterly and cumulative year-to-date counts are separate.' if source=='police-quarterly' else 'Suppressed, unavailable and unpublished estimates remain null; source quality flags are retained.'}
+ info={'id':source,'title':title,'publisher':'Statistics Canada','url':url,'downloadUrl':download,'license':'Statistics Canada Open Licence','checkedAt':checked,'publishedAt':dates[table],'coverageStart':periods[0][:4]+'-01-01','coverageEnd':period_end(periods[-1]),'status':'ok','recordCount':len(rows),'sha256':hashlib.sha256(raw).hexdigest(),'table':table,'note':'Preliminary quarterly observations; quarterly and cumulative year-to-date counts are separate.' if source=='police-quarterly' else 'Suppressed, unavailable and unpublished estimates remain null; source quality flags are retained.'}
  return converted,info,metadata_notes(meta)
 
 def check_regression(old, current):
@@ -235,8 +257,13 @@ def run(cache, offline=False):
   summaries,summary_sources=load_summaries(cache,offline,checked,fetch)
   sources.extend(summary_sources)
  except Exception as exc:errors.append({'source':'cafc-summaries','error':str(exc)})
+ try:
+  dates=table_dates(cache,offline)
+ except Exception as exc:
+  errors.append({'source':'statcan-table-metadata','error':str(exc)})
+  dates={}
  with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-  futures={pool.submit(table_load,entry,cache,offline,checked):entry for entry in TABLES}
+  futures={pool.submit(table_load,entry,cache,offline,checked,dates):entry for entry in TABLES if entry[0] in dates}
   for future in concurrent.futures.as_completed(futures):
    entry=futures[future]
    try:

@@ -1,5 +1,11 @@
 name: FraudPulse · Refresh official data
 on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/refresh_data.py
+      - scripts/cafc_summaries.py
+      - scripts/refresh_threats.py
   schedule:
     - cron: '23 13 * * 1'
   workflow_dispatch:

@@ -55,7 +55,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/build.py
 ```
 
-`scripts/refresh_data.py --cache-dir /path/to/cache` changes the download cache location. Committed snapshots make the ordinary build offline and reproducible. The default `.cache/` directory and generated `dist/` are ignored.
+`scripts/refresh_data.py --cache-dir /path/to/cache` changes the download cache location. The collector takes the nine statistical tables from their official CSV bundles and their release dates from Statistics Canada’s Web Data Service. Committed snapshots make the ordinary build offline and reproducible. The default `.cache/` directory and generated `dist/` are ignored.
 
 **FraudPulse · Refresh official data** checks the sources each Monday at 13:23 UTC and can also be run manually. This includes re-fetching both reviewed CAFC publication pages, parsing their current values and detecting source revisions. New publications at other URLs require review and addition to `scripts/cafc_summaries.py`; this is not automatic discovery of every new CAFC article. New source content is validated before replacing the previous snapshot; check dates and change summaries are recorded even when published content is unchanged. Failed required-source downloads or validation leave the previous good data in place and fail the job. Diagnostics are attached to the Actions run. After successful validation, the workflow commits the data and explicitly starts the Pages workflow, since commits made with `GITHUB_TOKEN` do not trigger an ordinary push workflow.
 
