@@ -5,8 +5,10 @@ A public Canadian fraud and cybercrime explorer for [CoolCode](https://coolcode.
 <!-- coolcode:guide -->
 Start with Canadian Anti-Fraud Centre reports and filter by receipt date, province, category or contact method; compare reporting frequency with reported dollar losses. Newer national CAFC summaries have a separate view: for example, open the 2026 half-year investment loss and follow its topic link to older detailed Investment records, without splicing the figures into one time series. Police incidents, business survey estimates and global exploited vulnerabilities have separate views and denominators. Source-check dates mean that publication was checked, not that new incidents were published; the Sources view records coverage, limitations and snapshot changes.
 
-[Explore counterfeit bills](https://coolcode.ca/fraudpulse/?view=counterfeit). Select a bill to see the designs, then choose a year in the chart. Police seizures before circulation appear separately from detections in circulation.
+Explore counterfeit bills. Select a bill to see the designs, then choose a year in the chart. Police seizures before circulation appear separately from detections in circulation.
 <!-- /coolcode:guide -->
+
+[Explore counterfeit bills](https://coolcode.ca/fraudpulse/?view=counterfeit)
 
 ## Explore
 
