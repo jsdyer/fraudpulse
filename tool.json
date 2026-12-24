@@ -1,7 +1,7 @@
 {
   "id": "fraudpulse",
   "title": "FraudPulse Canada",
-  "description": "Explore Canadian fraud reports, losses, police-reported cybercrime and business cyber security data.",
+  "description": "Explore fraud reports and losses, counterfeit Canadian bills by denomination, police cybercrime and business security.",
   "category": "security",
   "tags": [
     "fraud",
@@ -9,7 +9,9 @@
     "Canada",
     "losses",
     "police",
-    "open data"
+    "open data",
+    "counterfeit banknotes",
+    "Bank of Canada"
   ],
   "icon": "shield-alert",
   "url": "/fraudpulse/",
@@ -19,6 +21,6 @@
   "data_info": {
     "mode": "snapshot",
     "cadence": "Weekly",
-    "detail": "RCMP fraud records and newer CAFC summaries, Statistics Canada police and business tables, and CISA exploited-vulnerability data; checked weekly with separate coverage dates."
+    "detail": "RCMP, CAFC, Statistics Canada and CISA sources checked weekly, plus a separate Bank of Canada annual B4 snapshot for 1988–2025."
   }
 }

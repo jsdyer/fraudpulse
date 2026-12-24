@@ -1,4 +1,6 @@
-import {DEFAULTS,VIEWS,summaryRows,historicalCategoryState,summaryExport,stateFromSearch,searchFromState,cafcSummary,decodedCafcRows,policeSeries,businessSeries,threatRecords,csv,unique,completePeriods,completeWeekComparison,monthlySeasonality} from './model.mjs';
+import {bills,notesFor,seriesFor} from './bank-model.mjs'
+const bankSource='https://www.bankofcanada.ca/rates/banking-and-financial-statistics/statistics-on-the-counterfeiting-of-canadian-bank-notes-formerly-b4/'
+import {DEFAULTS,VIEWS,summaryRows,historicalCategoryState,summaryExport,stateFromSearch,searchFromState,cafcSummary,decodedCafcRows,policeSeries,businessSeries,threatRecords,csv,unique,completePeriods,completeWeekComparison,monthlySeasonality} from './model.mjs?v=notes1';
 const $=selector=>document.querySelector(selector);
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
 const svgEl=(tag,attrs={},text)=>{const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)node.textContent=text;return node;};
@@ -10,7 +12,7 @@ const fmoney=v=>v===null||v===undefined?'Not available':money.format(v);
 const prettyDate=v=>v?new Date(v.slice(0,10)+'T12:00:00Z').toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'Not supplied';
 const measureFormat=(v,unit)=>v===null?'Not published':unit==='Percent'?`${Number(v).toLocaleString('en-CA',{maximumFractionDigits:1})}%`:unit==='Dollars'?fmoney(v):Number(v).toLocaleString('en-CA',{maximumFractionDigits:2});
 let state=stateFromSearch(location.search),manifest=null,cache={},exportRows=[],renderSequence=0,threatPage=0;
-const titles={summaries:['NEWER NATIONAL PUBLICATIONS','Latest publications.','A broader picture.','Explore newer CAFC totals and selected fraud categories, with links to the older detailed records. Each publication keeps its own reporting period and definitions.'],fraud:['THE FRAUD REPORTING LANDSCAPE','Follow the money.','Understand the patterns.','Explore fraud reports, reported losses and the methods behind them. Built from public Canadian data.'],police:['THE POLICE-REPORTED PICTURE','Cybercrime,','on the record.','Explore police-reported incidents by geography and violation. Annual and preliminary quarterly series remain separate.'],business:['CYBER SECURITY IN BUSINESS','The business impact.','Beyond the incident.','Explore the Canadian Survey of Cyber Security and Cybercrime, including incidents, reporting, prevention and recovery.'],threats:['GLOBAL THREAT CONTEXT','Known exploits.','Real-world exposure.','Search vulnerabilities confirmed as exploited in the wild. Global technical context from CISA, separate from Canadian crime statistics.'],sources:['PUBLIC DATA, IN PLAIN SIGHT','Know the source.','See the gaps.','Check coverage, publication dates, refresh history and limitations. Every chart should have a traceable starting point.']};
+const titles={counterfeit:['BANK OF CANADA · ANNUAL DATA','Counterfeit bills.','Which ones surfaced?','Explore detections by denomination and design. Police can seize counterfeit bills before anyone spends them. Those seizures have their own count.'],summaries:['NEWER NATIONAL PUBLICATIONS','Latest publications.','A broader picture.','Explore newer CAFC totals and selected fraud categories, with links to the older detailed records. Each publication keeps its own reporting period and definitions.'],fraud:['THE FRAUD REPORTING LANDSCAPE','Follow the money.','Understand the patterns.','Explore fraud reports, reported losses and the methods behind them. Built from public Canadian data.'],police:['THE POLICE-REPORTED PICTURE','Cybercrime,','on the record.','Explore police-reported incidents by geography and violation. Annual and preliminary quarterly series remain separate.'],business:['CYBER SECURITY IN BUSINESS','The business impact.','Beyond the incident.','Explore the Canadian Survey of Cyber Security and Cybercrime, including incidents, reporting, prevention and recovery.'],threats:['GLOBAL THREAT CONTEXT','Known exploits.','Real-world exposure.','Search vulnerabilities confirmed as exploited in the wild. Global technical context from CISA, separate from Canadian crime statistics.'],sources:['PUBLIC DATA, IN PLAIN SIGHT','Know the source.','See the gaps.','Check coverage, publication dates, refresh history and limitations. Every chart should have a traceable starting point.']};
 function link(text,url){const a=el('a',text);if(/^https:\/\//.test(url)){a.href=url;a.target='_blank';a.rel='noopener noreferrer';}return a;}
 function panel(title,subtitle,tag){const section=el('section',undefined,'panel');const header=el('div',undefined,'panel-header'),left=el('div');left.append(el('h2',title));if(subtitle)left.append(el('p',subtitle,'panel-subtitle'));header.append(left);if(tag)header.append(el('span',tag,'panel-tag'));section.append(header);return section;}
 function note(text,warning=false){return el('p',text,warning?'notice warning':'note');}
@@ -45,7 +47,7 @@ function chart(container,points,{metric='value',unit='',label='Value',color='#3d
 }
 function ranking(title,subtitle,rows,metric,{limit=8}={}){const p=panel(title,subtitle,'RANKED');const top=rows.slice(0,limit),max=top[0]?.[metric]||1;const format=metric==='loss'?fmoney:fnum;p.append(table(['Category',metric==='loss'?'Loss (CAD)':metric==='victims'?'Victims':'Records','Relative'],top.map(r=>{const bar=el('div',undefined,'bar-track'),fill=el('div',undefined,'bar-fill');fill.style.width=`${Math.max(0,r[metric]/max*100)}%`;bar.append(fill);return[r.key||'Not specified',format(r[metric]),bar];}),{numeric:[1]}));if(rows.length>limit)p.append(dataDisclosure(['Category','Report records','Victims','Loss (CAD)'],rows.map(r=>[r.key,fnum(r.reports),fnum(r.victims),fmoney(r.loss)]),[1,2,3]));return p;}
 function heatmap(summary,start,end){const year=(state.end||end||'').slice(0,4);if(!/^\d{4}$/.test(year))return;const p=panel(`Reporting calendar · ${year}`,'Daily report-record volume for this selection. Hover a square for the exact count.','DAILY');const map=new Map(summary.daily.map(d=>[d.key,d.reports]));const max=Math.max(...[...map].filter(([d])=>d.startsWith(year)).map(([,v])=>v),1);const scroll=el('div',undefined,'heatmap-scroll'),labels=el('div',undefined,'heatmap-labels');for(const m of ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'])labels.append(el('span',m));const grid=el('div',undefined,'heatmap');grid.setAttribute('role','img');grid.setAttribute('aria-label',`Calendar heatmap for ${year}; daily values are available in Export CSV or the reporting timeline using Daily.`);const first=new Date(year+'-01-01T00:00:00Z'),dayOffset=(first.getUTCDay()+6)%7;for(let i=0;i<dayOffset;i++)grid.append(el('span'));const endYear=new Date(`${Number(year)+1}-01-01T00:00:00Z`);for(let d=new Date(first);d<endYear;d.setUTCDate(d.getUTCDate()+1)){const key=d.toISOString().slice(0,10),count=map.get(key)||0,cell=el('span',undefined,'heatmap-cell');cell.dataset.level=count?String(Math.min(4,Math.ceil(count/max*4))):'0';const excluded=key<start||key>end||state.start&&key<state.start||state.end&&key>state.end;cell.title=excluded?`${key}: outside source coverage or selected date range`:`${key}: ${fnum(count)} records`;if(excluded){cell.style.background='transparent';cell.style.border='1px solid #e0e7e2';}grid.append(cell);}scroll.append(labels,grid);const legend=el('div',undefined,'heatmap-key');legend.append(el('span','Fewer'));for(const color of ['#eef3f0','#cce5d4','#9acdac','#5ca578','#207246']){const i=el('i');i.style.background=color;legend.append(i);}legend.append(el('span','More'));p.append(scroll,legend,el('p','Outlined days are outside source coverage or your selected date range. Empty filled cells mean no matching public records, not that no fraud occurred.','chart-note'));return p;}
-async function dataFor(name){if(!cache[name])cache[name]=fetch('./'+(manifest.files[name]||`data/${name}.json`),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(`${name} data could not be loaded (${r.status}).`);return r.json();}).catch(e=>{delete cache[name];throw e;});return cache[name];}
+async function dataFor(name){if(!cache[name])cache[name]=fetch('./'+((name==='banknotes'?'banknotes.json':manifest.files[name])||`data/${name}.json`),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(`${name} data could not be loaded (${r.status}).`);return r.json();}).catch(e=>{delete cache[name];throw e;});return cache[name];}
 function renderSummaries(data){
   const editions=[...data.editions].sort((a,b)=>b.periodEnd.localeCompare(a.periodEnd));
   filterSelect('summaryEdition','Publication period',editions.map(e=>[e.id,e.label]),{wide:true});
@@ -145,7 +147,78 @@ function renderThreats(data){
   $('#dashboard').append(note(data.source.note||'This is a global technical vulnerability catalogue. It is not a count of Canadian cyberattacks. CISA remediation due dates apply to US federal civilian agencies, not Canadian businesses.'));
   const p=panel('Exploited vulnerability catalogue','Search public descriptions and follow each CVE to the technical record.','GLOBAL CONTEXT');const size=15,maxPage=Math.max(0,Math.ceil(rows.length/size)-1);threatPage=Math.min(threatPage,maxPage);for(const r of rows.slice(threatPage*size,(threatPage+1)*size)){const card=el('article',undefined,'threat-card'),meta=el('div',undefined,'threat-meta');meta.append(link(r.cve,r.url),el('span',`Added ${r.date_added}`));if(r.ransomware_known)meta.append(el('span','Known ransomware use','badge warning'));card.append(meta,el('h3',r.name),el('p',`${r.vendor} · ${r.product}`),el('p',r.description));const details=el('details');details.append(el('summary','Recommended action & source context'),el('p',r.action),el('p',`CISA due date: ${r.due_date}. Ransomware association: ${r.ransomware_known?'Known':'Unknown'}. Due dates apply to US federal civilian agencies.`));card.append(details);p.append(card);}if(!rows.length)p.append(el('p','No vulnerabilities match this search.','empty'));const pagination=el('div',undefined,'pagination'),prev=el('button','Previous'),next=el('button','Next');prev.type=next.type='button';prev.disabled=threatPage===0;next.disabled=threatPage===maxPage;prev.onclick=()=>{threatPage--;render();};next.onclick=()=>{threatPage++;render();};pagination.append(prev,el('span',`Page ${threatPage+1} of ${maxPage+1}`),next);p.append(pagination);$('#dashboard').append(p);exportRows=rows;$('#app-status').textContent=`${fnum(rows.length)} matching entries · Global technical context`;
 }
+function renderNotes({table:annual,labels,source}){
+  const years=Object.keys(annual).sort()
+  filterSelect('noteYear','Annual report',years.slice().reverse())
+  filterSelect('noteBill','Highlight a bill',bills.map(b=>[String(b),'$'+b]),{fallback:'100'})
+  const year=state.noteYear, bill=Number(state.noteBill)
+  const row=annual[year], {counts,total,detected,gap,seized,value}=notesFor(row)
+  const previous=annual[Number(year)-1]?.TOTCFNIC_EXCL_AN
+  const dashboard=$('#dashboard'), m=metrics()
+  coverage([], 'Bank of Canada · Annual B4 · '+years[0]+'–'+years.at(-1)+' · Counts exclude $1, $2 and $1,000 bills')
+  addMetric(m,'Detected in circulation',fnum(detected),previous?(detected>=previous?'+':'−')+fnum(Math.abs(detected-previous))+' from '+(year-1):'First year shown',{accent:true})
+  addMetric(m,'Seized before circulation',fnum(seized),'Police seizures, counted separately')
+  addMetric(m,'Face value detected',fmoney(value),'Passed notes · rounded to $1,000')
+  addMetric(m,'Year',year,'Annual totals across Canada')
+  const board=panel('Which bills turned up in '+year+'?','Tap a denomination to see the designs the Bank reports. Bar lengths compare detected notes in the five displayed series totals.','In circulation')
+  board.classList.add('bank-view')
+  const layout=el('div',undefined,'bill-layout'),list=el('div',undefined,'bill-list')
+  const detail=el('div',undefined,'bill-detail')
+  function pick(k,v,sel){
+    state[k]=String(v)
+    render().then(()=>$(sel)?.focus({preventScroll:true}))
+  }
+  bills.forEach((v,i)=>{
+    const b=el('button')
+    b.dataset.bill=v
+    b.setAttribute('aria-pressed',String(v===bill))
+    const paper=el('span','$'+v,'bill')
+    const track=el('span',undefined,'bill-track')
+    track.style.setProperty('--part',100*counts[i]/Math.max(1,...counts)+'%')
+    b.append(paper,track,el('b',fnum(counts[i])))
+    b.onclick=()=>pick('noteBill',v,'[data-bill="'+v+'"]')
+    list.append(b)
+  })
+  const breakdown=seriesFor(row,labels,bill)
+  detail.append(el('h3','$'+bill+' · '+year),el('p',fnum(counts[bills.indexOf(bill)])+' detected across the listed designs'))
+  for(const {label,count} of breakdown){
+    const entry=el('div')
+    entry.append(el('span',label.replace(/^\$\d+ \((.*)\)$/,'$1')),el('b',fnum(count)))
+    detail.append(entry)
+  }
+  if(!breakdown.length)detail.append(note('No design breakdown published here.'))
+  layout.append(list,detail)
+  board.append(layout,note('The five bars add to '+fnum(total)+'. '+(gap>0?'The headline includes '+fnum(gap)+' more from other series.':gap===0?'That matches the headline.':'The headline differs by '+fnum(-gap)+'.')+' The Bank counts all eligible series in the headline and only selected designs in the bars.'))
+  const chart=panel('Follow the $'+bill+' through time','Annual detections for this denomination, selected designs only. Tap a bar to change the report year.','Notes')
+  const strip=el('div',undefined,'note-history')
+  const vals=years.map(y=>notesFor(annual[y]).counts[bills.indexOf(bill)])
+  const peak=Math.max(...vals),peek=el('p',undefined,'bank-read')
+  const caption=i=>years[i]+' · '+fnum(vals[i])+' detected $'+bill+' bills'
+  const describe=()=>{peek.textContent=caption(years.indexOf(year))+' · Peak '+fnum(peak)+' in '+years[vals.indexOf(peak)]}
+  describe()
+  years.forEach((y,i)=>{
+    const b=el('button')
+    b.title=caption(i)
+    b.setAttribute('aria-label',b.title)
+    b.setAttribute('aria-pressed',String(year===y))
+    b.style.setProperty('--bar',100*vals[i]/Math.max(1,peak)+'%')
+    b.onfocus=b.onpointerenter=()=>{peek.textContent=b.title}
+    b.onblur=b.onpointerleave=describe
+    b.onclick=()=>pick('noteYear',y,'.note-history button[aria-pressed=true]')
+    strip.append(b)
+  })
+  const axis=el('div',undefined,'bank-axis')
+  for(const i of [0,Math.floor(years.length/2),years.length-1]) axis.append(el('span',years[i]))
+  const proof=el('p',undefined,'chart-note')
+  proof.append('Source · ',link('Bank of Canada, formerly B4',bankSource),' · ',link('Annual JSON',source),' · ',link('Selected year',source.replace('1988-01-01',year+'-01-01')+'&end_date='+year+'-12-31'),' · '+year+'-01-01, CFNIC_'+bill+'_TOT_AN_W. Published counts can change with the series shown. These counts alone cannot tell you how likely a bill is to be counterfeit.')
+  chart.append(peek,strip,axis,proof)
+  dashboard.append(board,chart)
+  exportRows=years.map(y=>({year:y,...annual[y]}))
+  $('#app-status').textContent='Showing '+year+' · Export all '+years.length+' years with original series codes. Blank cells have no published value.'
+}
+
 async function renderSources(sequence){
+  const annual=note('Counterfeit bills · Separate annual snapshot reviewed December 24, 2026. ');annual.append(link('Bank of Canada B4',bankSource));$('#dashboard').append(annual);
   coverage([],'A refresh checks for newly published data. It does not mean new incidents are available.');
   const m=metrics();addMetric(m,'Public source feeds',fnum(manifest.sources.length),'Official publications and open datasets');addMetric(m,'Snapshot checked',prettyDate(manifest.checkedAt),'Download verification time, not incident date',{textual:true});addMetric(m,'Refresh schedule','Weekly','Failed downloads preserve the last good snapshot',{textual:true});addMetric(m,'Population rule','Keep separate','Reports, incidents, estimates and vulnerabilities',{textual:true});
   const grid=el('div',undefined,'source-grid');for(const s of manifest.sources){const card=el('article',undefined,'source-card');card.append(el('span',s.status||'Published',s.status==='ok'?'badge':'badge warning'),el('h2',s.title),el('p',s.note||'See the source publication for definitions and limitations.'));const dl=el('dl');for(const [label,value]of [['Publisher',s.publisher],['Coverage',s.coverageStart?`${s.coverageStart} to ${s.coverageEnd}`:s.coverageEnd],['Published',s.publishedAt||'Not supplied'],['Checked',prettyDate(s.checkedAt)],['Source rows',fnum(s.recordCount)],['Licence',s.license]]){dl.append(el('dt',label),el('dd',value||'Not supplied'));}const links=el('div',undefined,'source-links');if(s.url)links.append(link('Source & methodology',s.url));if(s.downloadUrl)links.append(link('Download source',s.downloadUrl));card.append(dl,links);if(s.sha256){const d=el('details');d.append(el('summary','Snapshot fingerprint (SHA-256)'),el('p',s.sha256));card.append(d);}grid.append(card);}$('#dashboard').append(grid);
@@ -177,7 +250,7 @@ async function render(){
   try {
     if(!manifest){const r=await fetch('./data/manifest.json',{cache:'no-cache'});if(!r.ok)throw Error(`The source manifest could not be loaded (${r.status}).`);manifest=await r.json();}
     if(sequence!==renderSequence)return;
-    if(state.view==='sources')await renderSources(sequence);else{const name={fraud:'cafc',summaries:'summaries',police:'police',business:'business',threats:'threats'}[state.view];const data=await dataFor(name);if(sequence!==renderSequence)return;({fraud:renderFraud,summaries:renderSummaries,police:renderPolice,business:renderBusiness,threats:renderThreats})[state.view](data);}
+    if(state.view==='sources')await renderSources(sequence);else{const name={counterfeit:'banknotes',fraud:'cafc',summaries:'summaries',police:'police',business:'business',threats:'threats'}[state.view];const data=await dataFor(name);if(sequence!==renderSequence)return;({counterfeit:renderNotes,fraud:renderFraud,summaries:renderSummaries,police:renderPolice,business:renderBusiness,threats:renderThreats})[state.view](data);}
     if(sequence!==renderSequence)return;
     const query=searchFromState(state);history.replaceState(null,'',location.pathname+(query?'?'+query:''));$('#export').disabled=false;
   }catch(error){if(sequence!==renderSequence)return;$('#app-status').textContent='This dataset is temporarily unavailable.';$('#dashboard').replaceChildren(note(`${error.message} Try reloading, or inspect the source files on GitHub. No sample or estimated values are substituted.`,true));}

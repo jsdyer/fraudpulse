@@ -114,7 +114,7 @@ def main():
                 # Mobile layout for every view, with long real source labels.
                 for width in (320, 390, 768):
                     page.set_viewport_size({"width": width, "height": 844})
-                    for view in ("fraud", "summaries", "police", "business", "threats", "sources"):
+                    for view in ("fraud", "summaries", "police", "business", "threats", "counterfeit", "sources"):
                         page.locator(f"nav [data-view='{view}']").click()
                         expect(page.locator("#export")).to_be_enabled()
                         dimensions = page.evaluate("({content:document.documentElement.scrollWidth, viewport:window.innerWidth})")

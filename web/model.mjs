@@ -1,6 +1,6 @@
 // Pure transforms. Source populations remain separate; totals are never combined.
-export const VIEWS = ['fraud', 'summaries', 'police', 'business', 'threats', 'sources'];
-export const DEFAULTS = {view:'fraud',summaryEdition:'',summaryMetric:'loss',country:'Canada',province:'',category:'',method:'',complaint:'',age:'',start:'',end:'',interval:'month',metric:'reports',policeSource:'police-annual',geo:'Canada',offence:'Total, all violations',measure:'Incidents',industry:'Private sector',size:'Total, all enterprises',businessSource:'business-incidents',businessMetric:'',query:'',ransomware:'all'};
+export const VIEWS = ['fraud', 'summaries', 'police', 'business', 'threats', 'counterfeit', 'sources'];
+export const DEFAULTS = {view:'fraud',noteYear:'',noteBill:'',summaryEdition:'',summaryMetric:'loss',country:'Canada',province:'',category:'',method:'',complaint:'',age:'',start:'',end:'',interval:'month',metric:'reports',policeSource:'police-annual',geo:'Canada',offence:'Total, all violations',measure:'Incidents',industry:'Private sector',size:'Total, all enterprises',businessSource:'business-incidents',businessMetric:'',query:'',ransomware:'all'};
 export function validDate(value) { if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const date=new Date(value+'T00:00:00Z');return Number.isFinite(date.valueOf())&&date.toISOString().slice(0,10)===value; }
 export function stateFromSearch(search) {
   const params = new URLSearchParams(search);

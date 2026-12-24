@@ -4,6 +4,8 @@ A public Canadian fraud and cybercrime explorer for [CoolCode](https://coolcode.
 
 <!-- coolcode:guide -->
 Start with Canadian Anti-Fraud Centre reports and filter by receipt date, province, category or contact method; compare reporting frequency with reported dollar losses. Newer national CAFC summaries have a separate view: for example, open the 2026 half-year investment loss and follow its topic link to older detailed Investment records, without splicing the figures into one time series. Police incidents, business survey estimates and global exploited vulnerabilities have separate views and denominators. Source-check dates mean that publication was checked, not that new incidents were published; the Sources view records coverage, limitations and snapshot changes.
+
+[Explore counterfeit bills](https://coolcode.ca/fraudpulse/?view=counterfeit). Select a bill to see the designs, then choose a year in the chart. Police seizures before circulation appear separately from detections in circulation.
 <!-- /coolcode:guide -->
 
 ## Explore
@@ -82,3 +84,7 @@ GitHub Actions schedules refreshes through [refresh-data.yml](.github/workflows/
 
 The [CoolCode VPS watchdog](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/refresh-watchdog) checks the central registry every five minutes. With GitHub App access, it can request an overdue run through GitHub Actions after a grace period. A dispatch alone does not confirm publication. Compare the [run history](https://github.com/jsdyer/fraudpulse/actions) with the [published freshness data](https://coolcode.ca/fraudpulse/data/manifest.json).
 <!-- /schedule-reliability -->
+
+## Counterfeit notes
+
+The [Bank of Canada annual B4 table](https://www.bankofcanada.ca/rates/banking-and-financial-statistics/statistics-on-the-counterfeiting-of-canadian-bank-notes-formerly-b4/) is a separate 1988–2025 snapshot reviewed December 24, 2026. Download [the annual JSON](https://www.bankofcanada.ca/valet/observations/group/b4_annual/json?start_date=1988-01-01) and run `python3 scripts/banknotes.py annual.json`. Check annual coverage, series labels and footnotes before refreshing. Export keeps the publisher’s field names. TOTCFNIC_EXCL_AN counts passed bills and CFNIC_POL_EXCL_AN counts prior seizures. CFNIC_VAL_EXCL_AN is in thousands of dollars. CFNIC_*_TOT_AN_W covers selected designs, so these rows can sum to less than the headline. No source populations are added together. The weekly data refresh does not replace this edition.
