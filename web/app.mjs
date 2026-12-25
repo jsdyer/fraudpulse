@@ -1,3 +1,4 @@
+import {readSnapshot} from './compact.mjs';
 import {bills,notesFor,seriesFor} from './bank-model.mjs'
 const bankSource='https://www.bankofcanada.ca/rates/banking-and-financial-statistics/statistics-on-the-counterfeiting-of-canadian-bank-notes-formerly-b4/'
 import {DEFAULTS,VIEWS,summaryRows,historicalCategoryState,summaryExport,stateFromSearch,searchFromState,cafcSummary,decodedCafcRows,policeSeries,businessSeries,threatRecords,csv,unique,completePeriods,completeWeekComparison,monthlySeasonality} from './model.mjs?v=notes1';
@@ -47,7 +48,16 @@ function chart(container,points,{metric='value',unit='',label='Value',color='#3d
 }
 function ranking(title,subtitle,rows,metric,{limit=8}={}){const p=panel(title,subtitle,'RANKED');const top=rows.slice(0,limit),max=top[0]?.[metric]||1;const format=metric==='loss'?fmoney:fnum;p.append(table(['Category',metric==='loss'?'Loss (CAD)':metric==='victims'?'Victims':'Records','Relative'],top.map(r=>{const bar=el('div',undefined,'bar-track'),fill=el('div',undefined,'bar-fill');fill.style.width=`${Math.max(0,r[metric]/max*100)}%`;bar.append(fill);return[r.key||'Not specified',format(r[metric]),bar];}),{numeric:[1]}));if(rows.length>limit)p.append(dataDisclosure(['Category','Report records','Victims','Loss (CAD)'],rows.map(r=>[r.key,fnum(r.reports),fnum(r.victims),fmoney(r.loss)]),[1,2,3]));return p;}
 function heatmap(summary,start,end){const year=(state.end||end||'').slice(0,4);if(!/^\d{4}$/.test(year))return;const p=panel(`Reporting calendar · ${year}`,'Daily report-record volume for this selection. Hover a square for the exact count.','DAILY');const map=new Map(summary.daily.map(d=>[d.key,d.reports]));const max=Math.max(...[...map].filter(([d])=>d.startsWith(year)).map(([,v])=>v),1);const scroll=el('div',undefined,'heatmap-scroll'),labels=el('div',undefined,'heatmap-labels');for(const m of ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'])labels.append(el('span',m));const grid=el('div',undefined,'heatmap');grid.setAttribute('role','img');grid.setAttribute('aria-label',`Calendar heatmap for ${year}; daily values are available in Export CSV or the reporting timeline using Daily.`);const first=new Date(year+'-01-01T00:00:00Z'),dayOffset=(first.getUTCDay()+6)%7;for(let i=0;i<dayOffset;i++)grid.append(el('span'));const endYear=new Date(`${Number(year)+1}-01-01T00:00:00Z`);for(let d=new Date(first);d<endYear;d.setUTCDate(d.getUTCDate()+1)){const key=d.toISOString().slice(0,10),count=map.get(key)||0,cell=el('span',undefined,'heatmap-cell');cell.dataset.level=count?String(Math.min(4,Math.ceil(count/max*4))):'0';const excluded=key<start||key>end||state.start&&key<state.start||state.end&&key>state.end;cell.title=excluded?`${key}: outside source coverage or selected date range`:`${key}: ${fnum(count)} records`;if(excluded){cell.style.background='transparent';cell.style.border='1px solid #e0e7e2';}grid.append(cell);}scroll.append(labels,grid);const legend=el('div',undefined,'heatmap-key');legend.append(el('span','Fewer'));for(const color of ['#eef3f0','#cce5d4','#9acdac','#5ca578','#207246']){const i=el('i');i.style.background=color;legend.append(i);}legend.append(el('span','More'));p.append(scroll,legend,el('p','Outlined days are outside source coverage or your selected date range. Empty filled cells mean no matching public records, not that no fraud occurred.','chart-note'));return p;}
-async function dataFor(name){if(!cache[name])cache[name]=fetch('./'+((name==='banknotes'?'banknotes.json':manifest.files[name])||`data/${name}.json`),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(`${name} data could not be loaded (${r.status}).`);return r.json();}).catch(e=>{delete cache[name];throw e;});return cache[name];}
+async function dataFor(name) {
+  const file = name === 'banknotes' ? 'banknotes.json' : manifest.files[name] || `data/${name}.json`;
+  if (!cache[name]) {
+    cache[name] = readSnapshot('./'+file, {cache:'no-cache'}).catch(error => {
+      delete cache[name];
+      throw error;
+    });
+  }
+  return cache[name];
+}
 function renderSummaries(data){
   const editions=[...data.editions].sort((a,b)=>b.periodEnd.localeCompare(a.periodEnd));
   filterSelect('summaryEdition','Publication period',editions.map(e=>[e.id,e.label]),{wide:true});

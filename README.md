@@ -90,3 +90,9 @@ The [CoolCode VPS watchdog](https://github.com/jsdyer/jsdyer.github.io/tree/main
 ## Counterfeit notes
 
 The [Bank of Canada annual B4 table](https://www.bankofcanada.ca/rates/banking-and-financial-statistics/statistics-on-the-counterfeiting-of-canadian-bank-notes-formerly-b4/) is a separate 1988–2025 snapshot reviewed December 24, 2026. Download [the annual JSON](https://www.bankofcanada.ca/valet/observations/group/b4_annual/json?start_date=1988-01-01) and run `python3 scripts/banknotes.py annual.json`. Check annual coverage, series labels and footnotes before refreshing. Export keeps the publisher’s field names. TOTCFNIC_EXCL_AN counts passed bills and CFNIC_POL_EXCL_AN counts prior seizures. CFNIC_VAL_EXCL_AN is in thousands of dollars. CFNIC_*_TOT_AN_W covers selected designs, so these rows can sum to less than the headline. No source populations are added together. The weekly data refresh does not replace this edition.
+
+## Browser download size
+
+The fraud and business tabs download separate column files only when opened. Each tab keeps its original record order, dictionaries and totals. The complete public JSON keeps its address and is the fallback when streaming decompression or the smaller copy is unavailable. No new service is needed.
+
+Run `python3 scripts/build.py` to regenerate the browser copies. The build compares gzip sizes and warns if an optimized file exceeds 1,400,000 bytes. This is a project performance target. After building, run `node tests/check-downloads.mjs` to compare every decoded field with the original and exercise fallback responses.
