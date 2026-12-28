@@ -1,0 +1,199 @@
+#race {
+  background: radial-gradient(ellipse at 82% 44%, #214939 0%, transparent 65%), #10231e;
+  color: #f5f9ef;
+  padding: .6rem 4vw 1rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap:anywhere;
+}
+.race-body { max-width: 68rem; margin:auto }
+.race-head, .race-brand, .race-foot, .race-foot label, .race-links, #race-controls {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.55rem;
+}
+.race-head, .race-foot { justify-content:space-between; font-size:.93rem }
+.race-head {
+  padding-bottom:.55rem;
+  border-bottom:1px solid #4c6959;
+  min-height:3rem;
+  font-weight:680;
+}
+.race-brand svg { width:1.8rem; height:1.8rem; color:var(--mint) }
+.race-head a { color:#a9eacc }
+.race-story {
+  display:grid;
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  gap:1.2rem 2.4rem;
+  padding:clamp(1.1rem, 2.25vw, 1.5rem) 0;
+  align-items:center;
+}
+.race-copy { grid-column:1; grid-row:2; align-self:end }
+.race-tag {
+  font: 700 .92rem/1.4 ui-monospace,monospace;
+  color: #9deec3;
+  letter-spacing:.08em;
+  margin:0;
+  text-transform:uppercase;
+}
+#race-title {
+  margin:.24em 0;
+  font-size:clamp(2rem,4.6vw,3.45rem);
+  letter-spacing:-.048em;
+  line-height:1.06;
+  font-weight:850;
+  text-wrap:balance;
+  outline:none;
+}
+#race-result { margin:0; font-size:clamp(1.1rem,1.8vw,1.32rem); color:#ddede4; text-wrap:pretty }
+#race button, #race select, #race-open {
+  border:1px solid #74a894;
+  border-radius:.5rem;
+  min-height:44px;
+  padding:.48rem .78rem;
+  background:#1c392f;
+  color:#f7fff8;
+  font-weight:700;
+}
+#race :is(button,summary,select,a):focus-visible { outline:3px solid #ffbd5c; outline-offset:3px }
+#race :is(button,#race-open):hover { box-shadow:inset 0 0 0 2px currentColor }
+#race #race-open, #race button[aria-pressed="true"] {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  color:#0b2b21;
+  background:#b0f2cb;
+}
+#race-picks, .race-links { grid-row:3; grid-column:1; align-self:start }
+#race-picks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem }
+[data-denomination="5"] { --tint:#a2d6ff }
+[data-denomination="10"] { --tint:#ddc7ff }
+[data-denomination="20"] { --tint:#90efbc }
+[data-denomination="50"] { --tint:#ffa896 }
+[data-denomination="100"] { --tint:#ffce73 }
+#race-picks button, .race-badge {
+  color:#10231e;
+  background:var(--tint);
+  border-color:transparent;
+  font-size:clamp(1.35rem,2.5vw,1.81rem);
+  letter-spacing:-.04em;
+  font-weight:850;
+  box-shadow:0 4px 0 #061510;
+}
+#race-picks button:hover { box-shadow:0 0 0 2px #17372e,0 0 0 4px white }
+#race-chart {
+  grid-row:1/5;
+  grid-column:2;
+  padding:clamp(1rem,2.3vw,1.6rem);
+  box-shadow:0 7px 0 #081b16;
+  border:1px solid #567467;
+  border-radius:1rem;
+  background:linear-gradient(120deg,#123027,#0d201b);
+}
+#race-controls { gap:.28rem; margin-bottom:.85rem }
+#race-controls button { flex:1; padding:.28rem .32rem }
+#race-axis {
+  margin:0 0 .9rem;
+  font-size:clamp(1rem,1.8vw,1.19rem);
+  letter-spacing:-.02em;
+}
+#race-lanes {
+  display:grid;
+  gap:.72rem;
+  padding:.2rem 0;
+}
+.race-lane {
+  display:grid;
+  align-items:center;
+  grid-template-columns:4.85rem 1fr 4.8rem;
+  gap:.67rem;
+}
+.race-badge {
+  text-align:center;
+  border-radius:.42rem;
+  background:linear-gradient(90deg,#ffffff4a,transparent 50%),var(--tint);
+  border:3px double #0e282071;
+  box-shadow:none;
+  font-size:1.25rem;
+}
+.race-track {
+  position:relative;
+  height:1.35rem;
+  border-radius:.21rem;
+  background:repeating-linear-gradient(90deg,#48675b 0 1px,transparent 1px 25%),#28443a;
+}
+.race-fill {
+  display:block;
+  height:100%;
+  background:repeating-linear-gradient(-55deg,#ffffff33 0 5px,transparent 5px 11px),var(--tint);
+  border-radius:inherit;
+  min-width:0;
+}
+.race-value {
+  font-size:1.15rem;
+  line-height:1.1;
+  font-weight:730;
+  text-align:right;
+}
+.race-leader .race-value { color:var(--tint) }
+.race-winner .race-badge { outline:2px solid var(--tint); outline-offset:2px }
+#race-scale { font-size:.86rem; color:#b6cfc0; margin:.9rem 0 0 }
+#race-year {
+  width:auto;
+  min-width:0;
+  padding-right:1.8rem;
+  appearance:auto;
+  cursor:pointer;
+}
+.race-tag { display:flex; align-items:center; gap:.6rem }
+.race-tag::before {
+  content:"";
+  width: 24px;
+  height:16px;
+  transform:skewX(-8deg);
+  background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0 / 8px 8px;
+}
+.race-change, .race-count { display:block }
+.race-count { font-size:.91em; margin-top:.18rem }
+.race-foot { padding-top:.82rem; border-top:1px solid #4c6959 }
+#race-source { margin-top:.55rem; color:#c6dbd0 }
+#race-source summary { cursor:pointer; width:fit-content; padding:.4rem 0 }
+#race-source p { max-width:72ch }
+@media (prefers-reduced-motion:no-preference) {
+  .race-fill { transition:width .65s cubic-bezier(.2,.75,.2,1) }
+}
+@media (max-width:760px) {
+  .race-story { display:flex; flex-direction:column; align-items:stretch; gap:.86rem; padding:.85rem 0 1.1rem }
+  .race-copy, #race-picks, .race-links { align-self:stretch }
+  #race-title { font-size:clamp(1.6rem,6.8vw,2.35rem) }
+  #race-result { font-size:1rem; line-height:1.38 }
+  #race-picks { gap:.46rem }
+  #race-picks button { padding:.34rem .22rem }
+  .race-tag { font-size:.8rem; letter-spacing:.044em }
+  #race-chart { padding:.81rem .91rem }
+  #race-axis { margin-bottom:.43rem }
+  #race-lanes { gap:.46rem }
+  .race-lane { grid-template-columns:3.44rem minmax(0,1fr) 3.95rem; gap:.48rem }
+  .race-badge { font-size:1rem; line-height:1.5 }
+  .race-track { height:1.02rem }
+  .race-value { font-size:.99rem }
+  #race-scale { font-size:.8rem; margin-top:.45rem }
+  .race-foot, .race-head, .race-links { font-size:.9rem; gap:.45rem }
+  .race-head { min-height:2.4rem }
+  .race-brand svg { width:1.35rem; height:1.35rem }
+  #race button, #race select, #race-open { padding:.45rem .55rem }
+  #race-controls { margin-bottom:.58rem }
+}
+@media (max-width:380px) {
+  .race-head { font-size:.82rem }
+  .race-brand { gap:.22rem }
+  .race-foot { font-size:.83rem }
+  .race-foot label { gap:.24rem }
+  #race-axis { font-size:.94rem }
+  #race-controls button { font-size:.94rem }
+  #race-year { padding-right:.15rem }
+  .race-links { font-size:.82rem }
+}
+@media print { #race { display:none } }

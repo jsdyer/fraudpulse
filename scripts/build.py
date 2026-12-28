@@ -58,6 +58,13 @@ def build(root=ROOT):
             if placeholder not in page:
                 raise ValueError(f"Missing template placeholder: {placeholder}")
             page = page.replace(placeholder, escape(tool[key], quote=True))
+        # The opening comparison needs only five totals from each annual record.
+        # Let visitors play immediately while the larger report files load.
+        banknotes = json.loads((stage / "banknotes.json").read_text(encoding="utf-8"))
+        annual = {year: {k: v for k, v in row.items() if k.endswith("_TOT_AN_W")}
+                  for year, row in banknotes["table"].items()}
+        seed = json.dumps(annual, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
+        page = page.replace("<!--race-data-->", seed)
         slug = tool["id"]
         on_coolcode = (
             slug != "coolcode-tool-template"

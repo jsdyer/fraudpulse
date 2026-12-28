@@ -1,3 +1,4 @@
+import {createRace} from './race.mjs';
 import {readSnapshot} from './compact.mjs';
 import {bills,notesFor,seriesFor} from './bank-model.mjs'
 const bankSource='https://www.bankofcanada.ca/rates/banking-and-financial-statistics/statistics-on-the-counterfeiting-of-canadian-bank-notes-formerly-b4/'
@@ -170,7 +171,7 @@ function renderNotes({table:annual,labels,source}){
   addMetric(m,'Seized before circulation',fnum(seized),'Police seizures, counted separately')
   addMetric(m,'Face value detected',fmoney(value),'Passed notes · rounded to $1,000')
   addMetric(m,'Year',year,'Annual totals across Canada')
-  const board=panel('Which bills turned up in '+year+'?','Tap a denomination to see the designs the Bank reports. Bar lengths compare detected notes in the five displayed series totals.','In circulation')
+  const board=panel('Counterfeits by design · '+year,'Detected in circulation · Bank of Canada')
   board.classList.add('bank-view')
   const layout=el('div',undefined,'bill-layout'),list=el('div',undefined,'bill-list')
   const detail=el('div',undefined,'bill-detail')
@@ -197,7 +198,7 @@ function renderNotes({table:annual,labels,source}){
     detail.append(entry)
   }
   if(!breakdown.length)detail.append(note('No design breakdown published here.'))
-  layout.append(list,detail)
+  layout.append(detail,list)
   board.append(layout,note('The five bars add to '+fnum(total)+'. '+(gap>0?'The headline includes '+fnum(gap)+' more from other series.':gap===0?'That matches the headline.':'The headline differs by '+fnum(-gap)+'.')+' The Bank counts all eligible series in the headline and only selected designs in the bars.'))
   const chart=panel('Follow the $'+bill+' through time','Annual detections for this denomination, selected designs only. Tap a bar to change the report year.','Notes')
   const strip=el('div',undefined,'note-history')
@@ -222,7 +223,8 @@ function renderNotes({table:annual,labels,source}){
   const proof=el('p',undefined,'chart-note')
   proof.append('Source · ',link('Bank of Canada, formerly B4',bankSource),' · ',link('Annual JSON',source),' · ',link('Selected year',source.replace('1988-01-01',year+'-01-01')+'&end_date='+year+'-12-31'),' · '+year+'-01-01, CFNIC_'+bill+'_TOT_AN_W. Published counts can change with the series shown. These counts alone cannot tell you how likely a bill is to be counterfeit.')
   chart.append(peek,strip,axis,proof)
-  dashboard.append(board,chart)
+  dashboard.prepend(board)
+  dashboard.append(chart)
   exportRows=years.map(y=>({year:y,...annual[y]}))
   $('#app-status').textContent='Showing '+year+' · Export all '+years.length+' years with original series codes. Blank cells have no published value.'
 }
@@ -254,7 +256,16 @@ async function renderSources(sequence){
   $('#dashboard').append(related);
   const history=panel('Refresh history','Checks, changes and failures are recorded in the repository.');try{const r=await fetch('./data/refresh-history.json',{cache:'no-cache'});if(!r.ok)throw Error();const journal=await r.json();if(sequence!==renderSequence)return;history.append(table(['Check (UTC)','Result','Changed sources'],(journal.runs||[]).slice(0,12).map(run=>[run.checkedAt,run.offlineRebuild?'Rebuilt from saved sources':run.success?'Success':'Failed — last good data retained',fnum(run.changedSources)]),{numeric:[2]}));for(const run of (journal.runs||[]).slice(0,5)){if(!run.changes?.length)continue;const detail=el('details');detail.append(el('summary',`${run.checkedAt}: source changes`),table(['Source','Previous rows','Current rows','Previous coverage end','Current coverage end'],run.changes.map(c=>[getSource(c.source)?.title||c.source,c.previousCount===null?'First snapshot':fnum(c.previousCount),fnum(c.recordCount),c.previousCoverageEnd||'—',c.coverageEnd]),{numeric:[1,2]}));history.append(detail);}}catch{if(sequence!==renderSequence)return;history.append(el('p','Refresh journal could not be loaded. The workflow history below remains available.','smallprint'));}history.append(link('Inspect automated refresh runs','https://github.com/jsdyer/fraudpulse/actions/workflows/refresh-data.yml'),document.createTextNode(' · '),link('Inspect source revisions','https://github.com/jsdyer/fraudpulse/commits/main/web/data/'));$('#dashboard').append(history);exportRows=manifest.sources;$('#app-status').textContent='Source dates and coverage are distinct from the date you opened this page.';
 }
-async function render(){
+function dashboardUrl() {
+  return location.pathname+'?'+(searchFromState(state) || 'view=fraud');
+}
+async function render(preserveLink=false){
+  const notes = state.view === 'counterfeit';
+  document.body.classList.toggle('note-focus',notes);
+  // Show the chosen design counts before the all-denomination summary.
+  const coverageBox = $('#coverage');
+  if(notes) $('#dashboard').after(coverageBox);
+  else $('#filters').before(coverageBox);
   const sequence=++renderSequence;const [eyebrow,title,accent,description]=titles[state.view];$('#view-eyebrow').textContent=eyebrow;$('#view-title').replaceChildren(document.createTextNode(title),el('br'),el('span',accent));$('#view-description').textContent=description;for(const b of document.querySelectorAll('nav [data-view]')){if(b.dataset.view===state.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
   $('#filters').replaceChildren();$('#dashboard').replaceChildren();$('#coverage').hidden=true;$('#app-status').textContent='Loading public data…';$('#export').disabled=true;exportRows=[];
   try {
@@ -262,11 +273,17 @@ async function render(){
     if(sequence!==renderSequence)return;
     if(state.view==='sources')await renderSources(sequence);else{const name={counterfeit:'banknotes',fraud:'cafc',summaries:'summaries',police:'police',business:'business',threats:'threats'}[state.view];const data=await dataFor(name);if(sequence!==renderSequence)return;({counterfeit:renderNotes,fraud:renderFraud,summaries:renderSummaries,police:renderPolice,business:renderBusiness,threats:renderThreats})[state.view](data);}
     if(sequence!==renderSequence)return;
-    const query=searchFromState(state);history.replaceState(null,'',location.pathname+(query?'?'+query:''));$('#export').disabled=false;
+    if(preserveLink!==true) history.replaceState(null,'',dashboardUrl());
+    $('#export').disabled=false;
   }catch(error){if(sequence!==renderSequence)return;$('#app-status').textContent='This dataset is temporarily unavailable.';$('#dashboard').replaceChildren(note(`${error.message} Try reloading, or inspect the source files on GitHub. No sample or estimated values are substituted.`,true));}
 }
 document.addEventListener('click',event=>{const button=event.target.closest('button[data-view]');if(!button)return;state.view=button.dataset.view;threatPage=0;render();});
-$('#share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);$('#app-status').textContent='Link copied. It includes your selected view and filters.';}catch{$('#app-status').textContent='Copy the address from your browser to share this selection.';}});
+$('#share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(new URL(dashboardUrl(),location.href).href);$('#app-status').textContent='Link copied. It includes your selected view and filters.';}catch{$('#app-status').textContent='Copy the address from your browser to share this selection.';}});
 $('#export').addEventListener('click',()=>{const rows=typeof exportRows==='function'?exportRows():exportRows;if(!rows.length){$('#app-status').textContent='No matching rows to export.';return;}const contents=csv(rows);const url=URL.createObjectURL(new Blob([contents],{type:'text/csv;charset=utf-8;'}));const a=el('a');a.href=url;a.download=`fraudpulse-${state.view}-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#app-status').textContent=`Exported ${fnum(rows.length)} rows from the current selection.`;});
-window.addEventListener('popstate',()=>{state=stateFromSearch(location.search);render();});
-render();
+const openRace = createRace(bankSource);
+function arrive(){
+  state=stateFromSearch(location.search);
+  render(openRace());
+}
+window.addEventListener('popstate',arrive);
+arrive();

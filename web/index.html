@@ -7,12 +7,59 @@
   <meta name="theme-color" content="#10191d">
   <title>Canadian Fraud and Cybercrime Statistics · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs?v=notes1"></script>
+  <script type="module" src="./app.mjs?v=billrace1"></script>
   {{VISIT_COUNTER}}
 <link rel="canonical" href="https://coolcode.ca/fraudpulse/">
-<link rel="stylesheet" href="./banknotes.css"></head>
+<link rel="stylesheet" href="./banknotes.css">
+<link rel="stylesheet" href="./race.css">
+</head>
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to data explorer</a>
+<section id="race" aria-labelledby="race-title" hidden>
+  <div class="race-body">
+    <div class="race-head">
+      <span class="race-brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 17h7l4-11 6 20 4-9h7" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+        FraudPulse Canada
+      </span>
+      <a href="?view=fraud">Fraud reports →</a>
+    </div>
+    <div class="race-story">
+      <div class="race-copy">
+        <p class="race-tag" id="race-period"></p>
+        <h2 id="race-title" tabindex="-1"></h2>
+        <p id="race-result" role="status"></p>
+      </div>
+      <div id="race-picks" role="group" aria-label="Pick a bill"></div>
+      <div id="race-chart">
+        <div id="race-controls" role="group" aria-label="Switch chart measure" hidden>
+          <button type="button" id="race-before">2024</button>
+          <button type="button" id="race-after">2025</button>
+          <button type="button" id="race-ratio">Growth</button>
+        </div>
+        <h3 id="race-axis"></h3>
+        <div id="race-lanes" role="list" aria-labelledby="race-axis"></div>
+        <p id="race-scale"></p>
+      </div>
+      <div class="race-links" id="race-actions" hidden>
+        <a id="race-open">Inspect this bill →</a>
+        <button id="race-replay" type="button">Play again</button>
+      </div>
+    </div>
+    <div class="race-foot">
+      <label>Try a year <select id="race-year"></select></label>
+      <button id="race-copy" type="button">Copy link</button>
+    </div>
+    <details id="race-source">
+      <summary>What counts? · Bank of Canada</summary>
+      <p>Each number counts counterfeit notes detected in circulation in Canada for the designs listed by the Bank. Police seizures before circulation have their own count. The Bank’s national total includes other designs too.</p>
+      <p>Growth divides each year’s count by the previous year’s count. A result of 2× means twice as many detections. Small starting counts can produce very large jumps. Changes in the designs listed can also affect the comparison. Counts alone cannot tell you the odds of receiving a counterfeit.</p>
+      <p>Source · <a id="race-proof">Bank of Canada B4</a> · Annual data, 1988–2025 · Reviewed Dec 24, 2026</p>
+    </details>
+  </div>
+</section>
+<div data-coolcode-header></div>
+<script type="application/json" id="race-data"><!--race-data--></script>
 <div class="shell">
   <aside class="sidebar" aria-label="FraudPulse navigation">
     <a class="brand" href="./" aria-label="FraudPulse Canada home"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 17h6l4-10 6 19 4-9h6"/></svg></span><span>FraudPulse<small>CANADA / OPEN DATA</small></span></a>

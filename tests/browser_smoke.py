@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import shutil
+import os
 import tempfile
 import threading
 from urllib.parse import urlencode
@@ -37,7 +38,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get("CHROME_BIN"))
                 page = browser.new_page(viewport={"width": 1440, "height": 1000}, accept_downloads=True)
                 page.set_default_timeout(30000)
                 errors = []
@@ -45,6 +46,24 @@ def main():
                 base = f"http://127.0.0.1:{server.server_port}/fraudpulse/"
                 page.goto(base)
                 expect(page.locator(".metric-value").first).to_have_text(f"{expected_canada:,}")
+                expect(page.locator("#country")).to_have_value("Canada")
+                expect(page.locator("#race-picks button")).to_have_count(3)
+                page.locator("#race-picks button").nth(1).press("Enter")
+                expect(page.locator("#race-result")).to_contain_text("12,848")
+                assert page.url.endswith("#notes=race&view=answer")
+                page.click("#race-ratio")
+                expect(page.locator("#race-lanes")).to_contain_text("4.58×")
+                page.click("#race-before")
+                expect(page.locator("#race-lanes")).to_contain_text("2,807")
+                page.click("#race-after")
+                expect(page.locator("#race-lanes")).to_contain_text("12,848")
+                page.reload()
+                expect(page.locator("#race-result")).to_contain_text("18,933")
+                page.click("#race-open")
+                expect(page.locator("#race")).to_be_hidden()
+                expect(page.locator("#noteBill")).to_have_value("20")
+                expect(page.locator(".bill-detail")).to_contain_text("12,505")
+                page.goto(base)
                 expect(page.locator("#country")).to_have_value("Canada")
                 expect(page.locator(".week-comparison")).to_be_visible()
                 expect(page.get_by_role("heading", name="Seasonality across the selected dates")).to_be_visible()
@@ -127,6 +146,15 @@ def main():
                 page.goto(base + "?" + urlencode({"start": "2025-99-99", "end": "2099-12-31", "interval": "week"}))
                 expect(page.locator("#export")).to_be_enabled()
                 expect(page.locator("#end")).to_have_value(data["coverageEnd"])
+                page.set_viewport_size({"width": 320, "height": 568})
+                page.goto(base + "#notes=race&view=play")
+                box = page.locator("#race-picks button").first.bounding_box()
+                assert box and box["y"] + box["height"] < 550
+                page.locator("#race-picks button").first.click()
+                expect(page.locator("#race-result")).to_contain_text("You picked $5.")
+                page.locator("#race-year").select_option("2024")
+                expect(page.locator("#race-picks button")).to_have_count(3)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: actual datasets, country/filter totals, weekly query state, CSV, all views, safe text, date bounds and mobile layout")

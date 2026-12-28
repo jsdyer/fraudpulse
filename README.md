@@ -3,12 +3,12 @@
 A public Canadian fraud and cybercrime explorer for [CoolCode](https://coolcode.ca/), at [coolcode.ca/fraudpulse/](https://coolcode.ca/fraudpulse/). Static HTML, CSS and JavaScript; Python's standard library prepares the official-source snapshots. There are no runtime API keys, database requirements or npm dependencies.
 
 <!-- coolcode:guide -->
-Start with Canadian Anti-Fraud Centre reports and filter by receipt date, province, category or contact method; compare reporting frequency with reported dollar losses. Newer national CAFC summaries have a separate view: for example, open the 2026 half-year investment loss and follow its topic link to older detailed Investment records, without splicing the figures into one time series. Police incidents, business survey estimates and global exploited vulnerabilities have separate views and denominators. Source-check dates mean that publication was checked, not that new incidents were published; the Sources view records coverage, limitations and snapshot changes.
+Pick a bill to see which counterfeit detections grew fastest. Switch years to compare counts or choose Growth to see how much each count changed relative to its starting point. Open a bill for counts by design. Police seizures before circulation appear separately.
 
-Explore counterfeit bills. Select a bill to see the designs, then choose a year in the chart. Police seizures before circulation appear separately from detections in circulation.
+Choose Fraud reports to filter by date, province, category or contact method and compare reports with losses. Follow a recent national summary to older records on the same topic. Police incidents, business surveys and global exploited vulnerabilities each have their own view. Sources explains coverage, limits and changes.
 <!-- /coolcode:guide -->
 
-[Explore counterfeit bills](https://coolcode.ca/fraudpulse/?view=counterfeit)
+[Play the bill race](https://coolcode.ca/fraudpulse/#notes=race&view=play) · [See the result](https://coolcode.ca/fraudpulse/#notes=race&view=answer) · [Explore counterfeit bills](https://coolcode.ca/fraudpulse/?view=counterfeit)
 
 ## Explore
 
@@ -88,6 +88,10 @@ The [CoolCode VPS watchdog](https://github.com/jsdyer/jsdyer.github.io/tree/main
 <!-- /schedule-reliability -->
 
 ## Counterfeit notes
+
+The opening race uses the five denomination totals for the designs listed in B4. The build embeds those counts from the same snapshot as the full explorer so the game can start before the larger fraud datasets load. Choose from 37 consecutive year pairs. Both years share a bar scale. Growth divides the later count by the earlier count for each bill. A small starting count can produce a very large multiple. The designs covered can also change. These numbers alone cannot tell you how likely you are to receive a counterfeit.
+
+The first question asks which count more than quadrupled in 2025. Other rounds ask about the largest relative increase or smallest percentage drop. Each round requires five complete pairs, positive starting counts and a unique leader by relative change. Copy link preserves the challenge or the revealed result and selected measure. For example, [compare growth in 2024](https://coolcode.ca/fraudpulse/#notes=race&view=answer&year=2024&measure=ratio). The link by design opens the detailed year and denomination with the annual CSV export.
 
 The [Bank of Canada annual B4 table](https://www.bankofcanada.ca/rates/banking-and-financial-statistics/statistics-on-the-counterfeiting-of-canadian-bank-notes-formerly-b4/) is a separate 1988–2025 snapshot reviewed December 24, 2026. Download [the annual JSON](https://www.bankofcanada.ca/valet/observations/group/b4_annual/json?start_date=1988-01-01) and run `python3 scripts/banknotes.py annual.json`. Check annual coverage, series labels and footnotes before refreshing. Export keeps the publisher’s field names. TOTCFNIC_EXCL_AN counts passed bills and CFNIC_POL_EXCL_AN counts prior seizures. CFNIC_VAL_EXCL_AN is in thousands of dollars. CFNIC_*_TOT_AN_W covers selected designs, so these rows can sum to less than the headline. No source populations are added together. The weekly data refresh does not replace this edition.
 

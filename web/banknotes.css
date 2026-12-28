@@ -13,3 +13,30 @@
 .note-history button:is(:hover,:focus,[aria-pressed=true]){--col:#bd5317;background-color:#ffd6ac66}
 .bank-read{font-weight:bold;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.bill-layout{grid-template-columns:1fr}.bill-list button{grid-template-columns:3.7rem 1fr 3.9rem;gap:.28rem;font-size:.9rem}.bill{font-size:.95rem}}
+
+/* A saved bill link leads with the year, the bill and its breakdown. */
+.note-focus .topbar, .note-focus #view-eyebrow, .note-focus #view-title :is(span, br),
+.note-focus #view-description {display:none}
+.note-focus .page-heading {align-items:center;gap:.6rem;margin-bottom:.5rem}
+.note-focus #view-title {margin:0;font-size:clamp(1.5rem,4vw,2.2rem)}
+.note-focus .filters {gap:.7rem;margin-bottom:.7rem}
+.note-focus .filter {min-width:0}
+.note-focus .filter label {margin-bottom:.22rem}
+.note-focus .filter select {min-height:44px}
+.note-focus .bank-view .panel-header {margin-bottom:.6rem}
+.note-focus .bank-view .panel-subtitle {margin:0}
+.note-focus .bill-layout {gap:.85rem;margin:.7rem 0}
+.note-focus .bill-detail {padding:.78rem}
+.note-focus .bill-list button {min-height:44px}
+@media (max-width:880px) {
+  .note-focus .brand {font-size:1rem}
+  .note-focus .sidebar {padding-top:.53rem}
+  .note-focus .brand small {display:none}
+  .note-focus .brand-symbol {height:25px;width:25px}
+  .note-focus nav {margin-top:.45rem;padding-bottom:.5rem}
+  .note-focus main {padding: .8rem}
+  .note-focus .heading-actions {margin-top:.6rem}
+  .note-focus .heading-actions button {font-size:.84rem;min-height:44px}
+  .note-focus .status {margin-bottom:.42rem}
+  .note-focus .bank-view {padding:.72rem}
+}
