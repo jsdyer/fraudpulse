@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {raceHash,raceState,comparisons,chartScale} from '../web/race-model.mjs';
+import {raceHash,raceState,comparisons,chartScale,formatMultiple} from '../web/race-model.mjs';
 
 const {table} = JSON.parse(readFileSync('web/banknotes.json'));
 const rounds = comparisons(table);
@@ -61,4 +61,13 @@ test('share links preserve the round and measure and avoid legacy explorer links
   assert.equal(raceState('?view=counterfeit','#notes=race&view=play',rounds),null);
   assert.equal(raceState('','#main',rounds),null);
   assert.equal(raceState('','#notes=race&year=NaN&view=answer&measure=absent',rounds).measure,'after');
+});
+
+test('growth labels distinguish one detection from none and small changes from no change',()=>{
+  assert.equal(formatMultiple(1/2883),'<0.01×');
+  assert.equal(formatMultiple(0),'0×');
+  assert.equal(formatMultiple(3347/3345),'1.001×');
+  assert.equal(formatMultiple(5776/5790),'0.998×');
+  assert.equal(formatMultiple(1),'1×');
+  assert.equal(formatMultiple(12848/2807),'4.58×');
 });

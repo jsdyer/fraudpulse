@@ -52,3 +52,12 @@ export function chartScale({lanes},measure) {
   return measure === 'ratio' ? Math.max(1,...lanes.map(l => l.ratio)) :
     Math.max(1,...lanes.flatMap(l => [l.before,l.after]));
 }
+
+// In 1992 the listed $20 count fell from 2,883 to one. Never round a
+// positive count down to zero, or a small change to the no-change label.
+export function formatMultiple(value) {
+  if (value > 0 && value < .01) return '<0.01×';
+  if (value !== 1 && Math.abs(value-1) < .0005) return value < 1 ? '<1×' : '>1×';
+  const places = Number.isInteger(value) ? 0 : Math.abs(value-1) < .005 ? 3 : 2;
+  return value.toLocaleString('en-CA',{minimumFractionDigits:places, maximumFractionDigits:places})+'×';
+}

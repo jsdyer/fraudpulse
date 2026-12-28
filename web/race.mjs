@@ -1,9 +1,8 @@
 import { bills } from './bank-model.mjs';
-import { comparisons, raceState, raceHash, chartScale } from './race-model.mjs';
+import { comparisons, raceState, raceHash, chartScale, formatMultiple } from './race-model.mjs';
 
 const $ = id => document.getElementById('race-'+id);
 const number = v => v.toLocaleString('en-CA');
-const multiple = v => v.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2})+'×';
 const money = v => '$'+v;
 function span(name, text) {
   const element = document.createElement('span');
@@ -56,7 +55,7 @@ export function createRace(source) {
     const high = Math.max(...lanes.map(l => l[key]));
     for (const row of lanes) {
       const {lane,fill,value} = tracks.get(row.bill);
-      value.textContent = growth ? multiple(row[key]) : number(row[key]);
+      value.textContent = growth ? formatMultiple(row[key]) : number(row[key]);
       fill.style.width = (row[key]/max*100)+'%';
       lane.classList.toggle('race-leader',row[key]===high);
       lane.classList.toggle('race-winner',answered && row===winner);
@@ -84,7 +83,7 @@ export function createRace(source) {
         'That also topped the count.' :
         `${lead} led by count at ${number(leaders[0].after)}${leaders.length>1?' each':''}.`;
       $('title').textContent = winner.ratio > 1 ?
-        `${bill} bills · ${multiple(winner.ratio)} as many counterfeits` :
+        `${bill} bills · ${formatMultiple(winner.ratio)} as many counterfeits` :
         winner.ratio === 1 ? `${bill} counterfeit detections held steady` :
         `${bill} counterfeit detections fell least by percentage`;
       $('result').replaceChildren(
