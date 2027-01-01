@@ -8,6 +8,8 @@ Pick a bill to see which counterfeit detections grew fastest. Switch years to co
 Choose Fraud reports to filter by date, province, category or contact method and compare reports with losses. Follow a recent national summary to older records on the same topic. Police incidents, business surveys and global exploited vulnerabilities each have their own view. Sources explains coverage, limits and changes.
 <!-- /coolcode:guide -->
 
+The RCMP coin table counts exhibits submitted for analysis. A zero in the seizure column means no seizure submissions for that denomination reached the lab that year. These coins are separate from the Bank of Canada bill totals. [Why two seizures came within 29 coins of the RCMP count](https://coolcode.ca/field-notes/counterfeit-toonies-29-coins/#submissions).
+
 [Play the bill race](https://coolcode.ca/fraudpulse/#notes=race&view=play) · [See the result](https://coolcode.ca/fraudpulse/#notes=race&view=answer) · [Explore counterfeit bills](https://coolcode.ca/fraudpulse/?view=counterfeit)
 
 ## Explore
